@@ -1,0 +1,1 @@
+Development frontend and native PostgreSQL API returned successful HTTP responses.

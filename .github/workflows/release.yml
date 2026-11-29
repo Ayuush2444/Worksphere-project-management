@@ -1,0 +1,62 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Tag to publish, or existing tag to deploy
+        required: true
+        type: string
+      action:
+        description: Publish images, release to staging, or release/rollback production
+        required: true
+        type: choice
+        options: [publish, staging, production]
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.action == 'publish'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build, scan, and publish images
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          [[ "$RELEASE" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$ ]]
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker build --target web -t "$repo/web:$RELEASE" .
+          docker build --target api -t "$repo/api:$RELEASE" .
+          docker build -t "$repo/analytics:$RELEASE" services/analytics
+          for image in web api analytics; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.66.0 image --exit-code 1 --ignore-unfixed --severity HIGH,CRITICAL "$repo/$image:$RELEASE"
+            docker push "$repo/$image:$RELEASE"
+          done
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.action != 'publish'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.action }}
+    concurrency:
+      group: worksphere-deploy-${{ inputs.action }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy selected tag and check readiness
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.KNOWN_HOSTS }}
+          DEPLOY_TARGET: ${{ secrets.DEPLOY_TARGET }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          [[ "$RELEASE" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$ ]]
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/deploy-key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/deploy-hosts"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/deploy-hosts" -i "$RUNNER_TEMP/deploy-key" -- "$DEPLOY_TARGET" bash -s -- "$repo" "$RELEASE" < deploy/deploy.sh

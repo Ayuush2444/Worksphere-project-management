@@ -1,0 +1,19 @@
+
+> e2e
+> playwright test --project=desktop --project=mobile
+
+
+Running 6 tests using 1 worker
+
+(node:32024) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [desktop] › tests\e2e\workspace.spec.mjs:21:1 › owner signs in, navigates, creates a task, comments, and signs out (2.2s)
+  ok 2 [desktop] › tests\e2e\workspace.spec.mjs:65:1 › two browser sessions show a stale edit conflict and preserve the saved version (1.5s)
+  ok 3 [desktop] › tests\e2e\workspace.spec.mjs:95:1 › auditor is read-only and a separate organization sees its own tasks (754ms)
+(node:9432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 4 [mobile] › tests\e2e\workspace.spec.mjs:21:1 › owner signs in, navigates, creates a task, comments, and signs out (2.6s)
+  ok 5 [mobile] › tests\e2e\workspace.spec.mjs:65:1 › two browser sessions show a stale edit conflict and preserve the saved version (1.6s)
+  ok 6 [mobile] › tests\e2e\workspace.spec.mjs:95:1 › auditor is read-only and a separate organization sees its own tasks (979ms)
+
+  6 passed (11.6s)

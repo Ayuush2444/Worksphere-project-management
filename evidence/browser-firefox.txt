@@ -1,0 +1,84 @@
+
+> e2e
+> playwright test --project=Firefox --output=.runtime/firefox-results
+
+
+Running 2 tests using 1 worker
+
+(node:22368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [Firefox] › tests\e2e\workspace.spec.mjs:21:1 › owner signs in, navigates, creates a task, comments, and signs out (2ms)
+(node:9196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 [Firefox] › tests\e2e\workspace.spec.mjs:64:1 › auditor is read-only and a separate organization sees its own tasks (2ms)
+
+
+  1) [Firefox] › tests\e2e\workspace.spec.mjs:21:1 › owner signs in, navigates, creates a task, comments, and signs out 
+
+    Error: browserType.launch: Failed to launch the browser process.
+    Browser logs:
+
+    <launching> D:\Ayush\ASSESMENT 1\.runtime\browsers\firefox-1572\firefox\firefox.exe -no-remote -headless -profile D:\Ayush\ASSESMENT 1\.runtime\temp\playwright_firefoxdev_profile-Qq49Ua -juggler-pipe -silent
+    <launched> pid=11000
+    [pid=11000][err] *** You are running in headless mode.
+    [pid=11000] <process did exit: exitCode=1, signal=null>
+    [pid=11000] starting temporary directories cleanup
+    Call log:
+      - <launching> D:\Ayush\ASSESMENT 1\.runtime\browsers\firefox-1572\firefox\firefox.exe -no-remote -headless -profile D:\Ayush\ASSESMENT 1\.runtime\temp\playwright_firefoxdev_profile-Qq49Ua -juggler-pipe -silent
+      - <launched> pid=11000
+      - [pid=11000][err] *** You are running in headless mode.
+      - [pid=11000] <process did exit: exitCode=1, signal=null>
+      - [pid=11000] starting temporary directories cleanup
+      - [pid=11000] <gracefully close start>
+      - [pid=11000] <kill>
+      - [pid=11000] <skipped force kill spawnedProcess.killed=false processClosed=true>
+      - [pid=11000] finished temporary directories cleanup
+      - [pid=11000] <gracefully close end>
+
+
+    Error Context: .runtime\firefox-results\workspace-owner-signs-in-n-76c97-task-comments-and-signs-out-Firefox\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    .runtime\firefox-results\workspace-owner-signs-in-n-76c97-task-comments-and-signs-out-Firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace .runtime\firefox-results\workspace-owner-signs-in-n-76c97-task-comments-and-signs-out-Firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [Firefox] › tests\e2e\workspace.spec.mjs:64:1 › auditor is read-only and a separate organization sees its own tasks 
+
+    Error: browserType.launch: Failed to launch the browser process.
+    Browser logs:
+
+    <launching> D:\Ayush\ASSESMENT 1\.runtime\browsers\firefox-1572\firefox\firefox.exe -no-remote -headless -profile D:\Ayush\ASSESMENT 1\.runtime\temp\playwright_firefoxdev_profile-HwOAlR -juggler-pipe -silent
+    <launched> pid=26608
+    [pid=26608][err] *** You are running in headless mode.
+    [pid=26608] <process did exit: exitCode=1, signal=null>
+    [pid=26608] starting temporary directories cleanup
+    Call log:
+      - <launching> D:\Ayush\ASSESMENT 1\.runtime\browsers\firefox-1572\firefox\firefox.exe -no-remote -headless -profile D:\Ayush\ASSESMENT 1\.runtime\temp\playwright_firefoxdev_profile-HwOAlR -juggler-pipe -silent
+      - <launched> pid=26608
+      - [pid=26608][err] *** You are running in headless mode.
+      - [pid=26608] <process did exit: exitCode=1, signal=null>
+      - [pid=26608] starting temporary directories cleanup
+      - [pid=26608] <gracefully close start>
+      - [pid=26608] <kill>
+      - [pid=26608] <skipped force kill spawnedProcess.killed=false processClosed=true>
+      - [pid=26608] finished temporary directories cleanup
+      - [pid=26608] <gracefully close end>
+
+
+    Error Context: .runtime\firefox-results\workspace-auditor-is-read--3612c-nization-sees-its-own-tasks-Firefox\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    .runtime\firefox-results\workspace-auditor-is-read--3612c-nization-sees-its-own-tasks-Firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace .runtime\firefox-results\workspace-auditor-is-read--3612c-nization-sees-its-own-tasks-Firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [Firefox] › tests\e2e\workspace.spec.mjs:21:1 › owner signs in, navigates, creates a task, comments, and signs out 
+    [Firefox] › tests\e2e\workspace.spec.mjs:64:1 › auditor is read-only and a separate organization sees its own tasks 

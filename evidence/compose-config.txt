@@ -1,0 +1,1 @@
+Local and deploy Compose files validated.

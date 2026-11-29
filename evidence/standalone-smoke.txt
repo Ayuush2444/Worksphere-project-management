@@ -1,0 +1,1 @@
+Standalone frontend and same-origin API proxy returned successful HTTP responses.

@@ -1,0 +1,15 @@
+name: Engineering change
+description: Record an implementation or reliability change
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected outcome
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Acceptance checks and evidence
+    validations:
+      required: true

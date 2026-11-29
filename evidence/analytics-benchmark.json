@@ -1,0 +1,8 @@
+{
+  "records": 100000,
+  "seconds": 1.583,
+  "peak_python_bytes": 17283,
+  "distinct_projects": 1,
+  "distinct_assignees": 0,
+  "overdue": 100000
+}

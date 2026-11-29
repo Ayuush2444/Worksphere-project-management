@@ -1,0 +1,96 @@
+name: Quality checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_PASSWORD: ci-password
+          POSTGRES_DB: worksphere_test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 4s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:ci-password@127.0.0.1:5432/worksphere_test
+      NEXT_TELEMETRY_DISABLED: '1'
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.runtime/browsers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci
+      - run: npm run lint && npm run typecheck
+      - run: npm audit --audit-level=high
+      - run: npm test -- --coverage
+      - run: |
+          python -m venv .venv
+          .venv/bin/pip install --upgrade 'pip>=26.2' 'setuptools>=84.1'
+          .venv/bin/pip install -r services/analytics/requirements-test.txt pip-audit
+          .venv/bin/pip-audit
+          cd services/analytics
+          ../../.venv/bin/python -m pytest -q
+      - run: node docs/generate-api.mjs && git diff --exit-code -- docs
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium firefox
+      - name: Browser tests against local services
+        env:
+          ANALYTICS_TOKEN: local-analytics-secret-3812-distinct
+          SAVE_EVIDENCE: '1'
+        run: |
+          mkdir -p .runtime
+          .venv/bin/python -m uvicorn worksphere_analytics.api:app --app-dir services/analytics --port 8000 >.runtime/analytics.log 2>&1 &
+          env -u TEST_DATABASE_URL node tests/preview.mjs >.runtime/api.log 2>&1 &
+          npm start >.runtime/web.log 2>&1 &
+          trap 'jobs -p | xargs -r kill' EXIT
+          curl --retry 25 --retry-connrefused --retry-delay 1 -fsS http://localhost:3000/
+          curl --retry 25 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/readyz
+          curl --retry 25 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4100/readyz
+          npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-verification
+          path: |
+            coverage
+            playwright-report
+            evidence/screenshots
+            .runtime/*.log
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify service recovery
+        run: |
+          cp .env.example .env
+          sed -i 's/replace-me/localcontainerfixture81/g' .env
+          docker compose -f compose.yaml -f compose.local.yaml up -d --build --wait --wait-timeout 240
+          docker compose -f compose.yaml -f compose.local.yaml exec -T -e ALLOW_DEMO_SEED=1 api node apps/api/seed.mjs
+          bash deploy/smoke.sh
+          node tests/provider-smoke.mjs
+          mkdir -p .runtime
+          bash deploy/backup.sh .runtime/backups > .runtime/backup-path.txt
+          bash deploy/verify-restore.sh "$(cat .runtime/backup-path.txt)" > .runtime/restore.log
+          bash tests/queue-incident.sh
+      - name: Capture and shut down
+        if: always()
+        run: |
+          mkdir -p .runtime
+          docker compose -f compose.yaml -f compose.local.yaml logs --no-color > .runtime/container.log
+          docker compose -f compose.yaml -f compose.local.yaml down
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: container-verification
+          path: |
+            .runtime/container.log
+            .runtime/restore.log

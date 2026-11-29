@@ -1,0 +1,115 @@
+name: worksphere
+
+x-core: &core
+  DATABASE_URL: postgresql://worksphere:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}@db:5432/worksphere
+  WEB_ORIGIN: ${WEB_ORIGIN:?Set WEB_ORIGIN}
+  JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+  INVITATION_SECRET: ${INVITATION_SECRET:?Set INVITATION_SECRET}
+  WEBHOOK_SECRET: ${WEBHOOK_SECRET:?Set WEBHOOK_SECRET}
+  ANALYTICS_URL: http://analytics:8000
+  ANALYTICS_TOKEN: ${ANALYTICS_TOKEN:?Set ANALYTICS_TOKEN}
+  METRICS_TOKEN: ${METRICS_TOKEN:-}
+  S3_ENDPOINT: ${S3_ENDPOINT:-}
+  S3_REGION: ${S3_REGION:-us-east-1}
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+  SMTP_URL: ${SMTP_URL:-}
+  SMTP_FROM: ${SMTP_FROM:-WorkSphere <work@example.test>}
+
+services:
+  web:
+    image: ${WEB_IMAGE:-worksphere-web:local}
+    build: {context: ., target: web}
+    init: true
+    restart: unless-stopped
+    networks: [edge]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 4s
+      retries: 6
+  api:
+    image: ${API_IMAGE:-worksphere-api:local}
+    build: {context: ., target: api}
+    init: true
+    restart: unless-stopped
+    environment:
+      <<: *core
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    networks: [edge, data, providers]
+    depends_on:
+      db: {condition: service_healthy}
+      analytics: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:4100/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+  worker:
+    image: ${API_IMAGE:-worksphere-api:local}
+    init: true
+    restart: unless-stopped
+    environment:
+      <<: *core
+      REDIS_URL: redis://redis:6379/0
+    command: ["node","apps/api/worker.mjs"]
+    networks: [data, providers]
+    depends_on:
+      api: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:4101/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 8
+  analytics:
+    image: ${ANALYTICS_IMAGE:-worksphere-analytics:local}
+    build: {context: services/analytics}
+    init: true
+    restart: unless-stopped
+    environment:
+      ANALYTICS_TOKEN: ${ANALYTICS_TOKEN:?Set ANALYTICS_TOKEN}
+    networks: [data]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz',timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: worksphere
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./db/initialize.sh:/docker-entrypoint-initdb.d/01-app-role.sh:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres -d worksphere -h 127.0.0.1"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server","--appendonly","yes","--maxmemory-policy","noeviction"]
+    restart: unless-stopped
+    volumes: [redis:/data]
+    networks: [data]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 8
+
+networks:
+  edge: {}
+  providers: {}
+  data: {internal: true}
+volumes:
+  postgres: {}
+  redis: {}

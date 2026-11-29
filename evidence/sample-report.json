@@ -1,0 +1,22 @@
+{
+  "total": 2,
+  "status": {
+    "backlog": 0,
+    "active": 1,
+    "review": 0,
+    "done": 1
+  },
+  "overdue": 1,
+  "workload": {
+    "unassigned": 1
+  },
+  "project_health": {
+    "a2684e72-dbb0-4e57-93ef-fb11f29c6507": {
+      "total": 2,
+      "done": 1,
+      "overdue": 1
+    }
+  },
+  "cycle_time_hours": 24.0,
+  "on_time_percent": 100.0
+}
