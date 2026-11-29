@@ -1,0 +1,13 @@
+import {z} from 'zod';
+export const uuid=z.uuid();
+export const name=z.string().trim().min(1).max(140);
+export const status=z.enum(['backlog','active','review','done']);
+export const password=z.string().min(12).max(128);
+export const email=z.email().max(254).transform(s=>s.toLowerCase());
+export const role=z.enum(['manager','member','auditor']);
+export const text=z.string().max(8000);
+export const date=z.iso.datetime({offset:true}).nullable();
+const details={title:name,description:text,priority:z.enum(['low','normal','high']),assigneeId:uuid.nullable(),dueAt:date};
+export const taskCreate=z.strictObject({...details,description:details.description.optional(),priority:details.priority.optional(),assigneeId:details.assigneeId.optional(),dueAt:details.dueAt.optional(),projectId:uuid,parentId:uuid.optional(),milestoneId:uuid.optional()});
+export const taskUpdate=z.strictObject({...Object.fromEntries(Object.entries(details).map(([key,schema])=>[key,schema.optional()])),status:status.optional(),version:z.number().int().positive()}).refine(data=>Object.keys(data).length>1);
+export const pagination=z.object({limit:z.coerce.number().int().min(1).max(100).default(50),offset:z.coerce.number().int().min(0).max(100000).default(0),projectId:uuid.optional(),status:status.optional()});

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" --set=app_pw="$APP_DB_PASSWORD" <<'SQL'
+CREATE ROLE worksphere LOGIN PASSWORD :'app_pw' NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+GRANT CONNECT ON DATABASE worksphere TO worksphere;
+GRANT USAGE, CREATE ON SCHEMA public TO worksphere;
+SQL
