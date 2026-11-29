@@ -1,0 +1,583 @@
+{
+  "info": {
+    "name": "WorkSphere Core API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "origin",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "orgId",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": ""
+    },
+    {
+      "key": "eventTime",
+      "value": ""
+    },
+    {
+      "key": "eventSignature",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create a session",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"maya@orchard.example\",\n  \"password\": \"your-local-demo-password\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Rotate the refresh cookie",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ],
+        "url": "{{base}}/refresh"
+      }
+    },
+    {
+      "name": "Revoke the session",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ],
+        "url": "{{base}}/logout"
+      }
+    },
+    {
+      "name": "Claim an invitation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/invitations/accept",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"New member\",\n  \"password\": \"your-local-demo-password\",\n  \"token\": \"paste-invitation-token\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Accept a timestamped, HMAC-signed calendar event",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-event-time",
+            "value": "{{eventTime}}"
+          },
+          {
+            "key": "x-event-signature",
+            "value": "{{eventSignature}}"
+          }
+        ],
+        "url": "{{base}}/webhooks/calendar",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventId\": \"example-01\",\n  \"orgId\": \"b54ea6a1-791c-4bb8-8d8f-98289a633eac\",\n  \"type\": \"calendar.synced\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Read the current identity and memberships",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/me"
+      }
+    },
+    {
+      "name": "List organizations as platform administrator",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/organizations"
+      }
+    },
+    {
+      "name": "Create an organization and assign its owner",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/organizations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"New workspace\",\n  \"ownerEmail\": \"maya@orchard.example\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List projects",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/projects"
+      }
+    },
+    {
+      "name": "Create projects",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/projects",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Atlas Launch\",\n  \"description\": \"Prepare the Atlas release.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List teams",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/teams"
+      }
+    },
+    {
+      "name": "Create teams",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/teams",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Delivery\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List milestones",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/milestones"
+      }
+    },
+    {
+      "name": "Create milestones",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/milestones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Launch readiness\",\n  \"projectId\": \"b54ea6a1-791c-4bb8-8d8f-98289a633eac\",\n  \"dueAt\": null\n}"
+        }
+      }
+    },
+    {
+      "name": "List rules",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/rules"
+      }
+    },
+    {
+      "name": "Create rules",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/rules",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Review handoff\",\n  \"status\": \"review\",\n  \"message\": \"Ready for review.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List tasks",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/tasks"
+      }
+    },
+    {
+      "name": "Create tasks",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/tasks",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Prepare launch checklist\",\n  \"projectId\": \"b54ea6a1-791c-4bb8-8d8f-98289a633eac\",\n  \"priority\": \"high\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List members",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/members"
+      }
+    },
+    {
+      "name": "List activity",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/activity"
+      }
+    },
+    {
+      "name": "List audit",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/audit"
+      }
+    },
+    {
+      "name": "List notifications",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/notifications"
+      }
+    },
+    {
+      "name": "Update a project",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/projects/{{id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Atlas Launch\",\n  \"description\": \"Prepare the Atlas release.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Add a team member",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/teams/{{id}}/members",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"b54ea6a1-791c-4bb8-8d8f-98289a633eac\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Create an invitation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/invitations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"new-member@orchard.example\",\n  \"role\": \"member\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Enable or disable an automation",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/rules/{{id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"enabled\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "Read a task",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/tasks/{{id}}"
+      }
+    },
+    {
+      "name": "Update the supplied task version",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/tasks/{{id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 1,\n  \"status\": \"active\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List task comments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/tasks/{{id}}/comments"
+      }
+    },
+    {
+      "name": "Post a comment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/tasks/{{id}}/comments",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \"Confirm the release owner.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List task attachments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/tasks/{{id}}/attachments"
+      }
+    },
+    {
+      "name": "Attach a file of up to 5 MiB",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          },
+          {
+            "key": "content-type",
+            "value": "application/octet-stream"
+          },
+          {
+            "key": "x-file-name",
+            "value": "checklist.txt"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/tasks/{{id}}/attachments"
+      }
+    },
+    {
+      "name": "Download an authorized attachment",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/attachments/{{id}}"
+      }
+    },
+    {
+      "name": "Mark an inbox item as read",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/notifications/{{id}}"
+      }
+    },
+    {
+      "name": "Read workspace analytics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/analytics"
+      }
+    },
+    {
+      "name": "Queue an analytics refresh",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/analytics"
+      }
+    },
+    {
+      "name": "Inspect failed jobs as the owner",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/jobs"
+      }
+    },
+    {
+      "name": "Recover a failed job as the owner",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/jobs/{{id}}/retry"
+      }
+    },
+    {
+      "name": "Subscribe to workspace change signals",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/events"
+      }
+    }
+  ]
+}
