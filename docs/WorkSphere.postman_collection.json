@@ -27,6 +27,10 @@
     {
       "key": "eventSignature",
       "value": ""
+    },
+    {
+      "key": "stripeSignature",
+      "value": ""
     }
   ],
   "item": [
@@ -120,6 +124,27 @@
         "body": {
           "mode": "raw",
           "raw": "{\n  \"eventId\": \"example-01\",\n  \"orgId\": \"b54ea6a1-791c-4bb8-8d8f-98289a633eac\",\n  \"type\": \"calendar.synced\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Verify a Stripe sandbox billing event",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Stripe-Signature",
+            "value": "{{stripeSignature}}"
+          }
+        ],
+        "url": "{{base}}/webhooks/stripe",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"evt_sandbox\",\n  \"type\": \"checkout.session.completed\",\n  \"livemode\": false,\n  \"data\": {\n    \"object\": {}\n  }\n}"
         }
       }
     },
@@ -569,6 +594,40 @@
           }
         ],
         "url": "{{base}}/orgs/{{orgId}}/jobs/{{id}}/retry"
+      }
+    },
+    {
+      "name": "Read the organization subscription as owner",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/orgs/{{orgId}}/billing"
+      }
+    },
+    {
+      "name": "Create or resume an owner-only Stripe sandbox checkout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/billing/checkout"
+      }
+    },
+    {
+      "name": "Open the owner-only Stripe sandbox customer portal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origin}}"
+          }
+        ],
+        "url": "{{base}}/orgs/{{orgId}}/billing/portal"
       }
     },
     {

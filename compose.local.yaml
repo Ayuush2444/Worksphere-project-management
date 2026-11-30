@@ -3,9 +3,12 @@ services:
     ports: ["127.0.0.1:3000:3000"]
   api:
     environment:
-      S3_ENDPOINT: http://storage:9000
+      S3_ENDPOINT: http://storage:9090
       S3_BUCKET: worksphere
+      S3_ACCESS_KEY: worksphere-local
+      S3_SECRET_KEY: worksphere-local-test-only
   worker:
+    pull_policy: never
     environment:
       SMTP_URL: smtp://mail:1025
   mail:
@@ -13,21 +16,12 @@ services:
     ports: ["127.0.0.1:8025:8025"]
     networks: [providers]
   storage:
-    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
-    command: ["server","/data"]
+    image: adobe/s3mock:5.1.0
     environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY:?Set S3_ACCESS_KEY}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:?Set S3_SECRET_KEY}
-    volumes: [objects:/data]
-    networks: [providers]
-  storage-init:
-    image: minio/mc:RELEASE.2025-08-13T08-35-41Z
-    depends_on: [storage]
-    entrypoint: ["/bin/sh","-ec"]
-    command: ["for i in $$(seq 1 30); do mc alias set local http://storage:9000 \"$$USER_KEY\" \"$$USER_SECRET\" && mc mb --ignore-existing local/worksphere && exit 0; sleep 2; done; exit 1"]
-    environment:
-      USER_KEY: ${S3_ACCESS_KEY:?Set S3_ACCESS_KEY}
-      USER_SECRET: ${S3_SECRET_KEY:?Set S3_SECRET_KEY}
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: worksphere
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /s3mockroot
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: "true"
+    volumes: [objects:/s3mockroot]
     networks: [providers]
 volumes:
   objects: {}

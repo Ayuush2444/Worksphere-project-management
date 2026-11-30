@@ -39,6 +39,9 @@ services:
     environment:
       <<: *core
       TRUST_PROXY: ${TRUST_PROXY:-0}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_TEAM_PRICE_ID: ${STRIPE_TEAM_PRICE_ID:-}
     networks: [edge, data, providers]
     depends_on:
       db: {condition: service_healthy}

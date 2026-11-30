@@ -73,6 +73,7 @@ Use `TEST_DATABASE_URL` with an **empty, disposable** native PostgreSQL database
 - [Architecture and concurrency](docs/architecture.md)
 - [Deployment, rollback, backup and restore](docs/deployment.md)
 - [Incident drills](docs/incidents.md)
+- [Stripe sandbox subscriptions](docs/billing.md)
 - [OpenAPI](docs/openapi.json) and [Postman collection](docs/WorkSphere.postman_collection.json)
 - [Captured screenshots and test logs](evidence/README.md)
 

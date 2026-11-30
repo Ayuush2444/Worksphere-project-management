@@ -7,16 +7,23 @@ import {request} from './transport';
 import {TaskCard} from './ui';
 import {CreateDialog,InviteDialog,TaskDialog} from './dialogs';
 import {Module} from './modules';
+import {Billing} from './billing';
 
 const groups=[
   ['Workspace',[['Board','▦'],['Projects','▣'],['Teams','♧'],['Milestones','◇'],['Activity','≋']]],
-  ['Operations',[['Automations','ϟ'],['Analytics','▥'],['Inbox','◉'],['Audit log','≡'],['Failed jobs','!']]],
+  ['Operations',[['Automations','ϟ'],['Analytics','▥'],['Inbox','◉'],['Billing','◇'],['Audit log','≡'],['Failed jobs','!']]],
   ['Platform',[['Organizations','◎']]]
 ] as const;
 const createLabels:Record<string,string>={Board:'New task',Projects:'New project',Teams:'New team',Milestones:'New milestone',Automations:'New rule',Organizations:'New organization'};
 export function Workspace({identity,logout}:{identity:Identity;logout:()=>Promise<void>}){
-  const [orgId,setOrg]=useState(identity.organizations[0]?.id||'');
-  const [section,setSection]=useState(identity.organizations.length?'Board':'Organizations');
+  const [billingReturn]=useState(()=>{
+    if(typeof window==='undefined') return undefined;
+    const params=new URLSearchParams(window.location.search);
+    if(!['returned','canceled'].includes(params.get('billing')??'')) return undefined;
+    return identity.organizations.find(org=>org.id===params.get('organization')&&org.role==='owner');
+  });
+  const [orgId,setOrg]=useState(billingReturn?.id||identity.organizations[0]?.id||'');
+  const [section,setSection]=useState(billingReturn?'Billing':identity.organizations.length?'Board':'Organizations');
   const [project,setProject]=useState('');
   const [search,setSearch]=useState('');
   const [layout,setLayout]=useState('board');
@@ -47,7 +54,7 @@ export function Workspace({identity,logout}:{identity:Identity;logout:()=>Promis
     if(name==='Organizations') return identity.platform_admin;
     if(!org) return false;
     if(name==='Audit log') return ['owner','auditor'].includes(org.role);
-    if(name==='Failed jobs') return org.role==='owner';
+    if(name==='Billing'||name==='Failed jobs') return org.role==='owner';
     return true;
   };
   function move(name:string){setSection(name);setMobile(false);setFailure('');}
@@ -77,7 +84,8 @@ export function Workspace({identity,logout}:{identity:Identity;logout:()=>Promis
             <div className="record-list">{shown.map(t=><TaskCard key={t.id} task={t} open={()=>setModal(t.id)}/>)}{!shown.length&&<p>No matching tasks.</p>}</div>}
           {(offset>0||tasks.data?.length===60)&&<div className="pager"><button disabled={!offset} onClick={()=>setOffset(Math.max(0,offset-60))}>Previous</button><button disabled={tasks.data?.length!==60} onClick={()=>setOffset(offset+60)}>Next</button></div>}
         </>}
-        {section!=='Board'&&canShow(section)&&<Module key={section+orgId} section={section} orgId={orgId} manage={!!manage} members={members.data??[]} projects={projects.data??[]} openProject={id=>{setProject(id);setOffset(0);move('Board');}}/>}
+        {section==='Billing'&&org?.role==='owner'&&<Billing key={orgId} orgId={orgId}/>}
+        {section!=='Board'&&section!=='Billing'&&canShow(section)&&<Module key={section+orgId} section={section} orgId={orgId} manage={!!manage} members={members.data??[]} projects={projects.data??[]} openProject={id=>{setProject(id);setOffset(0);move('Board');}}/>}
       </main>
     </div>
     {modal==='create'&&<CreateDialog title={createLabels[section]} section={section} orgId={orgId} projects={projects.data??[]} members={members.data??[]} initialProject={project} close={()=>setModal('')}/>}

@@ -24,6 +24,7 @@ const schemas={
   Calendar:object({eventId:string,orgId:uuid,type:{const:'calendar.synced'}},['eventId','orgId','type']),
   Task:object({id:uuid,org_id:uuid,project_id:uuid,title:string,description:string,status:stage,priority:{type:'string',enum:['low','normal','high']},version:integer,due_at:date,created_at:date,updated_at:date,assignee_id:{type:['string','null'],format:'uuid'},parent_id:{type:['string','null'],format:'uuid'},milestone_id:{type:['string','null'],format:'uuid'},started_at:date,completed_at:date,project_name:string,assignee:{type:['string','null']}},['id','title','status','version'])
 };
+schemas.StripeEvent=object({id:string,type:string,livemode:{const:false},data:object({object:anyObject},['object'])},['id','type','livemode','data']);
 const fields={title:{...string,minLength:1,maxLength:140},description:{...string,maxLength:8000},priority:schemas.Task.properties.priority,dueAt:date,assigneeId:{type:['string','null'],format:'uuid'}};
 schemas.TaskCreate=object({...fields,projectId:uuid,parentId:uuid,milestoneId:uuid},['title','projectId']);
 schemas.TaskUpdate={...object({...fields,status:stage,version:{...integer,minimum:1}},['version']),minProperties:2};
@@ -44,6 +45,7 @@ const examples={
   Rule:{name:'Review handoff',status:'review',message:'Ready for review.'},
   RuleUpdate:{enabled:false},
   Comment:{body:'Confirm the release owner.'},
+  StripeEvent:{id:'evt_sandbox',type:'checkout.session.completed',livemode:false,data:{object:{}}},
   Calendar:{eventId:'example-01',orgId:'b54ea6a1-791c-4bb8-8d8f-98289a633eac',type:'calendar.synced'}
 };
 const error=(description,code)=>({description,content:{'application/json':{schema:ref('Error'),example:{error:{code,message:description,requestId:'03453fc0-558d-484b-aede-8e2d6576b377'}}}}});
@@ -53,7 +55,8 @@ function add(method,path,summary,{request,example,success=200,response=anyObject
   if(filter) parameters.push(params('projectId','query',uuid),params('status','query',stage));
   if(method!=='get'&&!event) parameters.push({...params('Origin','header',string,true),description:'Must exactly match WEB_ORIGIN.'});
   if(file&&method==='post') parameters.push(params('x-file-name','header',string,true));
-  if(event) parameters.push(params('x-event-time','header',string,true),params('x-event-signature','header',string,true));
+  if(event==='stripe') parameters.push(params('Stripe-Signature','header',string,true));
+  if(event===true) parameters.push(params('x-event-time','header',string,true),params('x-event-signature','header',string,true));
   const ok={description:success===204?'No content':'Successful request'};
   const envelope=object({data:response,...(page?{meta:anyObject}:{})},['data']);
   if(success!==204) ok.content=stream?{'text/event-stream':{schema:string}}:file&&method==='get'?{'application/octet-stream':{schema:{type:'string',format:'binary'}}}:{'application/json':{schema:envelope}};
@@ -74,6 +77,7 @@ add('post','/refresh','Rotate the refresh cookie',{publicRoute});
 add('post','/logout','Revoke the session',{publicRoute,success:204});
 add('post','/invitations/accept','Claim an invitation',{request:'Claim',publicRoute});
 add('post','/webhooks/calendar','Accept a timestamped, HMAC-signed calendar event',{request:'Calendar',publicRoute,event:true});
+add('post','/webhooks/stripe','Verify a Stripe sandbox billing event',{request:'StripeEvent',publicRoute,event:'stripe'});
 add('get','/me','Read the current identity and memberships');
 add('get','/organizations','List organizations as platform administrator',{page:true,response:list(anyObject)});
 add('post','/organizations','Create an organization and assign its owner',{request:'Organization',success:201});
@@ -98,14 +102,17 @@ add('get',base+'/analytics','Read workspace analytics');
 add('post',base+'/analytics','Queue an analytics refresh',{success:202});
 add('get',base+'/jobs','Inspect failed jobs as the owner',{response:list(anyObject)});
 add('post',base+'/jobs/{id}/retry','Recover a failed job as the owner',{success:202});
+add('get',base+'/billing','Read the organization subscription as owner');
+add('post',base+'/billing/checkout','Create or resume an owner-only Stripe sandbox checkout',{success:201});
+add('post',base+'/billing/portal','Open the owner-only Stripe sandbox customer portal',{success:201});
 add('get',base+'/events','Subscribe to workspace change signals',{stream:true});
 const spec={openapi:'3.1.0',info:{title:'WorkSphere Core API',version:'1.0.0',
   description:'Versioned workspace API. Login sets HttpOnly cookies. Operations that change state require the exact configured Origin. General limits are 300 API requests per minute per IP and 20 authentication requests per minute per IP. The calendar signature is lowercase hex HMAC-SHA256 of the Unix timestamp, a dot, and the raw JSON bytes. Timestamps are accepted within five minutes.'},
   servers:[{url:'/api/v1'}],paths,components:{securitySchemes:{accessCookie:{type:'apiKey',in:'cookie',name:'ws_access'}},schemas}};
 const collection={info:{name:'WorkSphere Core API',schema:'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
-  variable:[{key:'base',value:'http://localhost:3000/api/v1'},{key:'origin',value:'http://localhost:3000'},{key:'orgId',value:''},{key:'id',value:''},{key:'eventTime',value:''},{key:'eventSignature',value:''}],
+  variable:[{key:'base',value:'http://localhost:3000/api/v1'},{key:'origin',value:'http://localhost:3000'},{key:'orgId',value:''},{key:'id',value:''},{key:'eventTime',value:''},{key:'eventSignature',value:''},{key:'stripeSignature',value:''}],
   item:exposed.map(({method,path,summary,example,event,file})=>({name:summary,request:{method:method.toUpperCase(),
-    header:[...(method==='get'||event?[]:[{key:'Origin',value:'{{origin}}'}]),...(example?[{key:'Content-Type',value:'application/json'}]:[]),...(event?[{key:'x-event-time',value:'{{eventTime}}'},{key:'x-event-signature',value:'{{eventSignature}}'}]:[]),...(file&&method==='post'?[{key:'content-type',value:'application/octet-stream'},{key:'x-file-name',value:'checklist.txt'}]:[])],
+    header:[...(method==='get'||event?[]:[{key:'Origin',value:'{{origin}}'}]),...(example?[{key:'Content-Type',value:'application/json'}]:[]),...(event==='stripe'?[{key:'Stripe-Signature',value:'{{stripeSignature}}'}]:[]),...(event===true?[{key:'x-event-time',value:'{{eventTime}}'},{key:'x-event-signature',value:'{{eventSignature}}'}]:[]),...(file&&method==='post'?[{key:'content-type',value:'application/octet-stream'},{key:'x-file-name',value:'checklist.txt'}]:[])],
     url:'{{base}}'+path.replaceAll(/\{(\w+)\}/g,'{{$1}}'),...(example?{body:{mode:'raw',raw:JSON.stringify(example,null,2)}}:{})}}))};
 for(const [file,value] of [['openapi.json',spec],['WorkSphere.postman_collection.json',collection]]){
   await writeFile(new URL('./'+file,import.meta.url),JSON.stringify(value,null,2)+'\n');

@@ -1,5 +1,6 @@
 import express from 'express';
 import helmet from 'helmet';
+import {billing as createBilling} from './billing.mjs';
 import {getAbsoluteFSPath} from 'swagger-ui-dist';
 import {fileURLToPath} from 'node:url';
 import {rateLimit} from 'express-rate-limit';
@@ -12,7 +13,8 @@ import {organizations} from './org.mjs';
 import {activity,enqueue,forbidden,missing,Problem} from './domain.mjs';
 import {signedWebhook} from './integrations.mjs';
 
-export function createApp({db,config,store=null,bus=new EventEmitter(),logger=console,rate=true}){
+export function createApp({db,config,store=null,bus=new EventEmitter(),logger=console,rate=true,billingProvider}){
+  const billing=createBilling(db,config,billingProvider);
   const session=sessions(db,config.JWT_SECRET);
   const app=express();
   const isSecure=config.WEB_ORIGIN?.startsWith('https://')??false;
@@ -64,6 +66,9 @@ export function createApp({db,config,store=null,bus=new EventEmitter(),logger=co
     });
     if(!duplicate) bus.emit(event.orgId);
     res.json({data:{duplicate}});
+  });
+  app.post('/api/v1/webhooks/stripe',express.raw({type:'application/json',limit:'256kb'}),async(req,res)=>{
+    res.json({data:await billing.webhook(req.get('stripe-signature'),req.body)});
   });
   app.use(express.json({limit:'64kb'}));
   app.use('/api',(req,_res,next)=>{
@@ -146,7 +151,7 @@ user=signedIn;
     });
     res.status(201).json({data:result});
   });
-  app.use('/api/v1/orgs/:orgId',auth,organizations({db,store,config,bus}));
+  app.use('/api/v1/orgs/:orgId',auth,organizations({db,store,config,bus,billing}));
   app.use((_req,_res,next)=>next(missing()));
   app.use((error,req,res,next)=>{
     if(res.headersSent) return next(error);

@@ -108,3 +108,40 @@ test('auditor is read-only and a separate organization sees its own tasks',async
   await expect(page.getByRole('button',{name:/Harbor budget review/})).toBeVisible();
   await expect(page.getByRole('button',{name:/Finalize launch checklist/})).toHaveCount(0);
 });
+
+test('the main page selects sample accounts while the server enforces the signed-in role',async({page})=>{
+  await page.goto('/');
+  await expect(page.getByRole('heading',{name:'Choose a workspace role.'})).toBeVisible();
+  const accounts=page.getByRole('group',{name:'Demo accounts'});
+  await expect(accounts.getByRole('button')).toHaveCount(6);
+  const owner=accounts.getByRole('button',{name:'Organization owner, Maya Chen',exact:true});
+  const auditor=accounts.getByRole('button',{name:'Auditor, Nina Brooks',exact:true});
+  await owner.click();
+  await expect(owner).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByLabel('Work email')).toHaveValue('maya@orchard.example');
+  await expect(page.getByLabel('Password')).toBeFocused();
+  await page.getByLabel('Password').fill('Old test password');
+  await auditor.click();
+  await expect(owner).toHaveAttribute('aria-pressed','false');
+  await expect(auditor).toHaveAttribute('aria-pressed','true');
+  await expect(page.getByLabel('Password')).toHaveValue('');
+  await page.getByRole('button',{name:'Use a different account'}).click();
+  await expect(page.getByLabel('Work email')).toHaveValue('');
+  await auditor.click();
+  await page.getByLabel('Password').fill(fixturePassword);
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Delivery board'})).toBeVisible();
+  await expect(page.getByRole('button',{name:/New task/})).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('an owner can view billing and the free plan',async({page})=>{
+  await page.goto('/');
+  await login(page);
+  await expect(page.getByRole('heading',{name:'Delivery board'})).toBeVisible();
+  await navigate(page,'Billing');
+  await expect(page.getByRole('heading',{name:'Billing',exact:true})).toBeVisible();
+  const plans=page.getByRole('region',{name:'Subscription plans'});
+  await expect(plans.getByRole('heading',{name:'Team',exact:true})).toBeVisible();
+  await expect(plans.getByRole('status')).toContainText('Current plan: Free');
+});

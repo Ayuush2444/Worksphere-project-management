@@ -7,7 +7,7 @@ import {activity,enqueue,forbidden,missing,Problem,updateTask} from './domain.mj
 import {digest,inviteToken} from './security.mjs';
 import {analytics} from './integrations.mjs';
 
-export function organizations({db,store,config,bus}){
+export function organizations({db,store,config,bus,billing}){
   const router=Router({mergeParams:true});
   router.use(async(req,res,next)=>{
     req.org=s.uuid.parse(req.params.orgId);
@@ -21,6 +21,9 @@ export function organizations({db,store,config,bus}){
   const owner=req=>{if(req.role!=='owner') throw forbidden();};
   const id=req=>s.uuid.parse(req.params.id);
   const send=(res,data,status=200)=>res.status(status).json({data});
+  router.get('/billing',async(req,res)=>{owner(req);send(res,await billing.read(req.org));});
+  router.post('/billing/checkout',async(req,res)=>{owner(req);send(res,await billing.checkout(req.org),201);});
+  router.post('/billing/portal',async(req,res)=>{owner(req);send(res,await billing.portal(req.org),201);});
   const audit=async(req,action,callback)=>{
     const data=await db.tx(async client=>{
       const row=await callback(client);

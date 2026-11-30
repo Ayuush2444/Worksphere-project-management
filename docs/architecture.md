@@ -74,4 +74,4 @@ The change stream carries a generic invalidation signal scoped to the tenant and
 - The board and administrative feeds use capped offset pages and indexed organization-first ordering. Board search filters the current page. There is no claim of optimized deep pagination.
 - Live analytics accepts up to 10,000 tasks. The JSONL utility streams larger exports, retaining grouped counters in memory and writing overdue rows incrementally. Grouping memory grows with distinct projects and assignees.
 - File uploads cap request size at 5 MiB. Private objects download as attachments. Failed metadata writes attempt object cleanup. Plan object reconciliation and malware scanning before accepting untrusted files in a public deployment.
-- Calendar integration verifies and deduplicates signed inbound events. It does not synchronize an external calendar account. WorkSphere contains no paid plans or payment flow.
+- Calendar integration verifies and deduplicates signed inbound events. The Team subscription uses Stripe-hosted sandbox checkout and the customer portal. Stripe's signed events reconcile organization subscription state, and project features are available to both plans.

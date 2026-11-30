@@ -7,7 +7,8 @@
 - [Projects](screenshots/desktop-09-projects.png), [teams](screenshots/desktop-10-teams.png), and [milestones](screenshots/desktop-11-milestones.png)
 - [Analytics](screenshots/desktop-04-analytics.png), [automation rules](screenshots/desktop-05-automations.png), and [audit history](screenshots/desktop-06-audit-log.png)
 - [Auditor](screenshots/desktop-07-auditor.png), [platform administration](screenshots/desktop-12-platform-admin.png), and [Swagger UI](screenshots/desktop-13-swagger.png)
-- [Local demo recording](worksphere-demo.webm)
+- [Five-minute narrated walkthrough](worksphere-walkthrough.mp4) with [English captions](worksphere-walkthrough.srt) and [chapter transcript](worksphere-walkthrough-transcript.md)
+- [Original short demo clip](worksphere-demo.webm)
 
 ## Verification records
 

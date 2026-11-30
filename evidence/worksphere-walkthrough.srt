@@ -1,0 +1,223 @@
+1
+00:00:00,800 --> 00:00:07,800
+WorkSphere brings project planning, task delivery, and team collaboration
+into one workspace.
+
+2
+00:00:07,980 --> 00:00:12,441
+I am signing in as Maya, the owner of Orchard Studio.
+
+3
+00:00:12,621 --> 00:00:15,971
+The delivery board groups work by stage.
+
+4
+00:00:16,151 --> 00:00:21,252
+Across the top, the summary counts the tasks currently in view.
+
+5
+00:00:21,432 --> 00:00:26,452
+Watch how this same workspace changes when we sign in with a different
+role.
+
+6
+00:00:30,800 --> 00:00:33,858
+Projects group work around an outcome.
+
+7
+00:00:34,038 --> 00:00:38,462
+Atlas Launch is one project, and Field Research is another.
+
+8
+00:00:38,642 --> 00:00:45,460
+A team organizes the people who collaborate, while a milestone gives a
+project a named checkpoint.
+
+9
+00:00:45,640 --> 00:00:48,980
+An owner or manager can create these records.
+
+10
+00:00:49,160 --> 00:00:53,635
+On the board, selecting a project narrows the task list.
+
+11
+00:00:53,815 --> 00:00:57,947
+Owners can invite teammates by email and select their role.
+
+12
+00:01:00,800 --> 00:01:04,246
+Let us create a task for Atlas Launch.
+
+13
+00:01:04,426 --> 00:01:11,761
+A task can have a description, priority, assignee, due date, and an
+optional parent or milestone.
+
+14
+00:01:11,941 --> 00:01:14,812
+New tasks start in Backlog.
+
+15
+00:01:14,992 --> 00:01:19,757
+When work begins, move the task to In Progress and save.
+
+16
+00:01:19,937 --> 00:01:25,622
+The application validates the transition and records the change in the task
+history.
+
+17
+00:01:30,800 --> 00:01:35,596
+Open a task to see its current stage, assignee, and version.
+
+18
+00:01:35,776 --> 00:01:39,501
+Comments let the team coordinate in context.
+
+19
+00:01:39,681 --> 00:01:43,852
+I will post a short update and show where files belong.
+
+20
+00:01:44,032 --> 00:01:51,502
+This local recording uses the quick preview, so file upload needs the
+storage service from the full stack.
+
+21
+00:01:51,682 --> 00:01:57,008
+The attachment API checks organization access before serving a file.
+
+22
+00:02:00,800 --> 00:02:07,145
+A workflow rule can notify a task assignee when that task enters a
+particular stage.
+
+23
+00:02:07,325 --> 00:02:11,066
+This example triggers when a task enters review.
+
+24
+00:02:11,246 --> 00:02:15,642
+The database stores the task change and pending job together.
+
+25
+00:02:15,822 --> 00:02:20,672
+In the full stack, the worker delivers that job to the inbox.
+
+26
+00:02:20,852 --> 00:02:25,088
+Storage and queue services are outside this quick preview.
+
+27
+00:02:30,800 --> 00:02:37,314
+The analytics page summarizes workload, overdue work, cycle time, and on-
+time delivery.
+
+28
+00:02:37,494 --> 00:02:44,419
+Express reads the authorized organization's task data, and FastAPI computes
+the report.
+
+29
+00:02:44,599 --> 00:02:49,814
+Audit history answers a different question: what changed, and when?
+
+30
+00:02:49,994 --> 00:02:53,039
+Owners and auditors can open that history.
+
+31
+00:02:53,219 --> 00:02:57,994
+The activity feed gives the workspace a simpler view of recent actions.
+
+32
+00:03:00,800 --> 00:03:05,406
+Here, Maya has a draft open on the current task version.
+
+33
+00:03:05,586 --> 00:03:09,341
+A second editor saves first in a separate session.
+
+34
+00:03:09,521 --> 00:03:16,571
+When Maya tries to save the older version, WorkSphere shows a conflict and
+keeps the draft visible.
+
+35
+00:03:16,751 --> 00:03:19,642
+Reloading shows the committed version.
+
+36
+00:03:19,822 --> 00:03:26,182
+The first editor's change, its audit entry, and the pending jobs commit
+together.
+
+37
+00:03:30,800 --> 00:03:33,321
+Nina signs in as an auditor.
+
+38
+00:03:33,501 --> 00:03:40,401
+She can open task details and review the audit log, with task editing
+controls unavailable.
+
+39
+00:03:40,581 --> 00:03:45,096
+Next I switch to Alex, an owner in Haven Works.
+
+40
+00:03:45,276 --> 00:03:47,727
+Alex sees Haven's board.
+
+41
+00:03:47,907 --> 00:03:51,978
+The server checks membership before accessing records.
+
+42
+00:03:52,158 --> 00:03:57,333
+A platform administrator manages organizations through a separate view.
+
+43
+00:04:00,800 --> 00:04:03,772
+Next.js renders the workspace.
+
+44
+00:04:03,952 --> 00:04:08,932
+Express handles sign-in, authorization, and business writes.
+
+45
+00:04:09,112 --> 00:04:12,246
+PostgreSQL is the source of truth.
+
+46
+00:04:12,426 --> 00:04:19,724
+FastAPI calculates the analytics, while Redis and the job worker handle
+queued delivery in the full stack.
+
+47
+00:04:19,904 --> 00:04:23,898
+Swagger describes the versioned service routes and their inputs.
+
+48
+00:04:24,078 --> 00:04:27,962
+The repository also includes a Postman collection.
+
+49
+00:04:30,800 --> 00:04:39,155
+The local results include twelve Node tests, three Python tests, and six
+Chrome checks across desktop and mobile.
+
+50
+00:04:39,335 --> 00:04:45,600
+In the native PostgreSQL race, one update committed and nineteen received a
+conflict.
+
+51
+00:04:45,780 --> 00:04:50,120
+Dependency scans found no known issues in the tested versions.
+
+52
+00:04:50,300 --> 00:04:58,082
+Docker provider checks, Firefox and Edge verification, and live deployment
+still need their target environments.
