@@ -14,3 +14,7 @@ test-results/
 *.tsbuildinfo
 next-env.d.ts
 backups/
+
+# OpenNext / Cloudflare generated files
+apps/web/.open-next/
+apps/web/.wrangler/
